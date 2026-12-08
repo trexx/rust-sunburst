@@ -23,7 +23,7 @@ sunburst-input.workspace = true
 # transpiled libopus come across.
 sunburst-audio.workspace = true
 # Used by the host-testable PIN module and the Android pairing path.
-getrandom = "0.4.3"
+getrandom = "0.4.4"
 
 # The JNI shim, decode driving and logging are Android-only. On the host the
 # crate compiles to an (empty) cdylib, so `cargo test`/clippy stay green while
