@@ -19,9 +19,11 @@ log = "0.4.35"
 # cross-compiles to both Android ABIs and is host-tested against known vectors.
 sha2 = "0.10"
 hmac = "0.12"
-rsa = "0.9.10"
+# `pkcs1v15` is opt-in from 0.10; the handshake's key wrap is PKCS#1 v1.5.
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
 p256 = { version = "0.13", features = ["ecdh"] }
-# `OsRng`, an OS CSPRNG implementing the `rand_core` traits `rsa`/`p256` want.
+# `OsRng`, an OS CSPRNG implementing the `rand_core` 0.6 traits `p256` wants
+# (`rsa` 0.10 is on `rand_core` 0.10 and uses the OS RNG directly).
 rand_core = { version = "0.6", features = ["getrandom"] }
 
 [features]
@@ -31,6 +33,10 @@ rand_core = { version = "0.6", features = ["getrandom"] }
 # `sunburst-android` compiles to an empty cdylib off-device. The real FFI path is
 # additionally gated on `target_os = "android"`, the only place the bridge runs.
 vendored = []
+
+[dev-dependencies]
+# `SysRng`, a `rand_core` 0.10 RNG, to generate a 2048-bit test key with `rsa`.
+getrandom = { workspace = true, features = ["sys_rng"] }
 
 # `cc` builds the vendored C/C++ only when `vendored` is on and the target is
 # Android (see build.rs); on every other build it does nothing, so the dep is
