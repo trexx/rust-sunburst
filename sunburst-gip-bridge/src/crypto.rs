@@ -28,7 +28,6 @@ use p256::ecdh::EphemeralSecret;
 use p256::elliptic_curve::sec1::ToEncodedPoint;
 use rand_core::{OsRng, RngCore};
 use rsa::pkcs1::DecodeRsaPublicKey;
-use rsa::{Pkcs1v15Encrypt, RsaPublicKey};
 use sha2::{Digest, Sha256};
 
 type HmacSha256 = Hmac<Sha256>;
@@ -63,8 +62,10 @@ pub fn fill_random(out: &mut [u8]) {
 /// v1.5 padding. `None` if the key or input is refused. The ciphertext is the key
 /// size — 256 bytes for the handshake's 2048-bit key.
 pub fn rsa_pkcs1v15_encrypt(public_key_der: &[u8], data: &[u8]) -> Option<Vec<u8>> {
-    let key = RsaPublicKey::from_pkcs1_der(public_key_der).ok()?;
-    key.encrypt(&mut OsRng, Pkcs1v15Encrypt, data).ok()
+    // `rsa` 0.10 draws the padding's random bytes from the OS RNG itself
+    // (its `getrandom` feature); it no longer takes our `rand_core` 0.6 `OsRng`.
+    let key = rsa::PublicKey::from_pkcs1_der(public_key_der).ok()?;
+    key.pkcs1v15_encrypt(data).ok()
 }
 
 /// The v2 handshake's ECDH over NIST P-256. Generates an ephemeral key pair,
@@ -260,13 +261,14 @@ mod tests {
 
     #[test]
     fn rsa_pkcs1v15_encrypt_round_trips_through_a_generated_key() {
-        use rsa::RsaPrivateKey;
+        use rsa::PrivateKey;
         use rsa::pkcs1::EncodeRsaPublicKey;
 
         // Generate a key, hand our function the public half as PKCS#1 DER (the
         // shape the handshake lifts from the certificate), and decrypt with the
         // private half to prove padding + parsing match.
-        let private = RsaPrivateKey::new(&mut OsRng, 2048).expect("keygen");
+        // 2048 bits, the handshake's size (`PrivateKey::generate` gives 3072).
+        let private = PrivateKey::new(&mut getrandom::SysRng, 2048).expect("keygen");
         let public = private.to_public_key();
         let der = public.to_pkcs1_der().expect("pkcs1 der");
 
@@ -274,7 +276,7 @@ mod tests {
         let ct = rsa_pkcs1v15_encrypt(der.as_bytes(), msg).expect("encrypt");
         assert_eq!(ct.len(), 256, "2048-bit key => 256-byte ciphertext");
 
-        let recovered = private.decrypt(Pkcs1v15Encrypt, &ct).expect("decrypt");
+        let recovered = private.pkcs1v15_decrypt(&ct).expect("decrypt");
         assert_eq!(recovered, msg);
     }
 

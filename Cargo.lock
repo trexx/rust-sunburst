@@ -1364,6 +1364,7 @@ name = "sunburst-gip-bridge"
 version = "0.1.0"
 dependencies = [
  "cc",
+ "getrandom 0.4.4",
  "hmac 0.12.1",
  "log",
  "p256",
