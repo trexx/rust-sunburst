@@ -55,14 +55,14 @@ hyper-util = { version = "0.1.23", default-features = false, features = ["tokio"
 # is genuinely easy to get subtly wrong.
 http-body-util = "0.1.5"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 
 # The admin token and the pairing PIN both have to be unguessable, so they need
 # the OS CSPRNG rather than a hash of the clock. This is the crate `rand` itself
 # uses underneath, without the distribution machinery we have no use for.
 getrandom = "0.4.4"
 subtle = "2.6"
-thiserror = "2.0.27"
+thiserror = "2.0.28"
 
 [workspace.lints.rust]
 # The FFI crates are largely unsafe transcription; making every unsafe operation
