@@ -17,14 +17,14 @@ log = "0.4.35"
 # The GIP security-handshake crypto, reimplemented in Rust (xow delegates it to a
 # Java `GipCrypto` + mbedtls, which Sunburst has not got). Pure Rust, so it
 # cross-compiles to both Android ABIs and is host-tested against known vectors.
-sha2 = "0.10"
-hmac = "0.12"
+sha2 = "0.11.3"
+hmac = "0.13.0"
 # `pkcs1v15` is opt-in from 0.10; the handshake's key wrap is PKCS#1 v1.5.
 rsa = { version = "0.10.0", features = ["pkcs1v15"] }
-p256 = { version = "0.13", features = ["ecdh"] }
+p256 = { version = "0.14.0", features = ["ecdh"] }
 # `OsRng`, an OS CSPRNG implementing the `rand_core` 0.6 traits `p256` wants
 # (`rsa` 0.10 is on `rand_core` 0.10 and uses the OS RNG directly).
-rand_core = { version = "0.6", features = ["getrandom"] }
+rand_core = { version = "0.10.1", features = ["getrandom"] }
 
 [features]
 # Turned on once the xow-derived C++ driver + libusb are vendored under `vendor/`
