@@ -62,7 +62,7 @@ serde_json = "1.0.158"
 # uses underneath, without the distribution machinery we have no use for.
 getrandom = "0.4.4"
 subtle = "2.6"
-thiserror = "2.0.31"
+thiserror = "2.0.32"
 
 [workspace.lints.rust]
 # The FFI crates are largely unsafe transcription; making every unsafe operation
